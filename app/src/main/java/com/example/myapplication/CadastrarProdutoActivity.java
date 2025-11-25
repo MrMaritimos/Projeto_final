@@ -41,7 +41,7 @@ public class CadastrarProdutoActivity extends AppCompatActivity {
     }
 
     private void inicializarComponentes() {
-        edtId = findViewById(R.id.edtId);
+        //edtId = findViewById(R.id.edtId);
         edtNome = findViewById(R.id.edtNome);
         edtQuantidade = findViewById(R.id.edtQuantidade);
         spCategoria = findViewById(R.id.spCategoria);
