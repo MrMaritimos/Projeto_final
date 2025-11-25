@@ -23,24 +23,24 @@ public class ProdutoAdapter extends RecyclerView.Adapter<ProdutoAdapter.ProdutoV
         this.listaFiltrada = new ArrayList<>(produtos);
     }
 
-    // ===================== INTERFACE DO CLIQUE =====================
+
     public interface OnItemClickListener {
         void onItemClick(int position);
     }
 
-    // Variável da classe pai (não estática)
+
     private OnItemClickListener onItemClickListener;
 
     public void setOnItemClickListener(OnItemClickListener listener) {
         this.onItemClickListener = listener;
     }
 
-    // ===================== VIEWHOLDER (estático) =====================
+
     public static class ProdutoViewHolder extends RecyclerView.ViewHolder {
         ImageView imgProdutoItem;
         TextView tvNome, tvCategoria, tvQuantidade;
 
-        // Recebe o listener do Adapter como parâmetro
+
         ProdutoViewHolder(@NonNull View itemView, OnItemClickListener listener) {
             super(itemView);
             imgProdutoItem = itemView.findViewById(R.id.imgProdutoItem);
@@ -48,7 +48,7 @@ public class ProdutoAdapter extends RecyclerView.Adapter<ProdutoAdapter.ProdutoV
             tvCategoria = itemView.findViewById(R.id.tvCategoria);
             tvQuantidade = itemView.findViewById(R.id.tvQuantidade);
 
-            // Agora funciona perfeitamente!
+
             itemView.setOnClickListener(v -> {
                 if (listener != null) {
                     int position = getAdapterPosition();
@@ -60,13 +60,13 @@ public class ProdutoAdapter extends RecyclerView.Adapter<ProdutoAdapter.ProdutoV
         }
     }
 
-    // ===================== MÉTODOS DO ADAPTER =====================
+
     @NonNull
     @Override
     public ProdutoViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_produto, parent, false);
-        // Passa o listener para o ViewHolder
+
         return new ProdutoViewHolder(view, onItemClickListener);
     }
 
@@ -104,7 +104,7 @@ public class ProdutoAdapter extends RecyclerView.Adapter<ProdutoAdapter.ProdutoV
         }
         notifyDataSetChanged();
     }
-    // Permite que a Activity pegue o produto da posição filtrada
+
     public Produto getItemFiltrado(int position) {
         if (position >= 0 && position < listaFiltrada.size()) {
             return listaFiltrada.get(position);

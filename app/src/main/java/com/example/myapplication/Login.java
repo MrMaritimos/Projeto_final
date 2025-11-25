@@ -9,7 +9,11 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class Login extends AppCompatActivity {
-
+        /*
+        Já vou logo avisando que esses códigos são uma mistura grotesca de tutoriais
+        no youtube, códigos opensource e um bom chatgpt pra ajudar aa colar tudo direitinho e
+        corrigir algumas coisas (Já que tava basicamente tudo com erro durante o projeto)
+         */
     private EditText txtLogin, txtSenha;
     private Button btnEntrar;
     private DatabaseHelper db;

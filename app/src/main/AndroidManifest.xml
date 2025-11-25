@@ -12,7 +12,7 @@
         android:label="Controle Metalúrgica"
         android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
 
-        <!-- TELA DE LOGIN (abre primeiro) -->
+
         <activity
             android:name=".Login"
             android:exported="true">
@@ -22,7 +22,7 @@
             </intent-filter>
         </activity>
 
-        <!-- TODAS AS OUTRAS TELAS -->
+
         <activity android:name=".MainActivity" android:exported="false" />
         <activity android:name=".CadastrarProdutoActivity" android:exported="false" />
         <activity android:name=".CadastrarUsuarioActivity" android:exported="false" />

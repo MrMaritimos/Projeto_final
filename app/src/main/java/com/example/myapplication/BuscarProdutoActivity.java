@@ -41,7 +41,7 @@ public class BuscarProdutoActivity extends AppCompatActivity {
         atualizarContador();
         atualizarVisibilidade();
 
-        // CLIQUE NO ITEM → abre o diálogo
+
         adapter.setOnItemClickListener(position -> {
             Produto produto = adapter.getItemFiltrado(position);
             mostrarDialogoAlterarQuantidade(produto, position);
@@ -82,7 +82,7 @@ public class BuscarProdutoActivity extends AppCompatActivity {
         }
     }
 
-    // MÉTODO CORRIGIDO E TESTADO 100%
+
     private void mostrarDialogoAlterarQuantidade(Produto produto, int posicaoFiltrada) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         View view = getLayoutInflater().inflate(R.layout.dialog_alterar_quantidade, null);

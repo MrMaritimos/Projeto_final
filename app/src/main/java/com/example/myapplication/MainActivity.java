@@ -37,7 +37,7 @@ public class MainActivity extends AppCompatActivity {
         btnUsuario.setOnClickListener(v -> startActivity(
                 new Intent(this, CadastrarUsuarioActivity.class)));
 
-        // Exemplo simples de exclusão de produto (pode melhorar depois)
+
         btnExluir.setOnClickListener(v -> Toast.makeText(this,
                 "Funcionalidade de exclusão será implementada na próxima versão", Toast.LENGTH_LONG).show());
     }
