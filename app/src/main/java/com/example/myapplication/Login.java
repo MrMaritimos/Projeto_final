@@ -1,35 +1,48 @@
+// Login.java
 package com.example.myapplication;
 
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
-
+import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
-import java.util.Random;
-
 public class Login extends AppCompatActivity {
+
+    private EditText txtLogin, txtSenha;
+    private Button btnEntrar;
+    private DatabaseHelper db;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.login);
 
-        Button entrar = findViewById(R.id.btnEntrar);
-        EditText login = findViewById(R.id.txtLogin);
-        EditText senha = findViewById(R.id.txtSenha);
+        db = new DatabaseHelper(this);
+        txtLogin = findViewById(R.id.txtLogin);
+        txtSenha = findViewById(R.id.txtSenha);
+        btnEntrar = findViewById(R.id.btnEntrar);
 
-        int nivel = 1; //(int) (Math.random() * 2) + 1;
+        btnEntrar.setOnClickListener(v -> {
+            String login = txtLogin.getText().toString().trim();
+            String senha = txtSenha.getText().toString();
 
-        if (nivel == 1) {
-            entrar.setOnClickListener(v -> {
-                startActivity(new Intent(this, BuscarProdutoActivity.class));
-            });
-        } else if (nivel == 2) {
-            entrar.setOnClickListener(v -> startActivity(
-                    new Intent(this, MainActivity.class)));
-        }
+            if (login.isEmpty() || senha.isEmpty()) {
+                Toast.makeText(this, "Preencha login e senha", Toast.LENGTH_SHORT).show();
+                return;
+            }
 
+            if (db.verificarLogin(login, senha)) {
+                if (UsuarioAtual.nivelAcesso == 1) { // Administrador
+                    startActivity(new Intent(this, MainActivity.class));
+                } else { // Operador
+                    startActivity(new Intent(this, BuscarProdutoActivity.class));
+                }
+                finish();
+            } else {
+                Toast.makeText(this, "Login ou senha incorretos", Toast.LENGTH_LONG).show();
+            }
+        });
     }
-    }
-
+}

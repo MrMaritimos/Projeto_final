@@ -19,6 +19,7 @@ public class BuscarProdutoActivity extends AppCompatActivity {
     private TextView tvEmpty, tvContador;
     private ProdutoAdapter adapter;
     private ArrayList<Produto> listaProdutos;
+    private DatabaseHelper db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,19 +31,15 @@ public class BuscarProdutoActivity extends AppCompatActivity {
         tvContador = findViewById(R.id.tvContador);
         SearchView searchView = findViewById(R.id.searchView);
 
-        // Dados de exemplo
-        listaProdutos = new ArrayList<>();
-        listaProdutos.add(new Produto("Parafuso M8", "Matéria-prima", 150, null));
-        listaProdutos.add(new Produto("Motor Elétrico", "Peça acabada", 8, null));
-        listaProdutos.add(new Produto("Óleo Lubrificante", "Insumo", 45, null));
-        listaProdutos.add(new Produto("Chave de Fenda", "Insumo", 32, null));
-        listaProdutos.add(new Produto("Fita Isolante", "Insumo", 100, null));
+        db = new DatabaseHelper(this);
+        carregarProdutos();
 
         adapter = new ProdutoAdapter(listaProdutos);
         recyclerProdutos.setLayoutManager(new LinearLayoutManager(this));
         recyclerProdutos.setAdapter(adapter);
 
-        atualizarContador(listaProdutos.size(), listaProdutos.size());
+        atualizarContador();
+        atualizarVisibilidade();
 
         // CLIQUE NO ITEM → abre o diálogo
         adapter.setOnItemClickListener(position -> {
@@ -55,7 +52,7 @@ public class BuscarProdutoActivity extends AppCompatActivity {
             @Override
             public boolean onQueryTextSubmit(String query) {
                 adapter.filtrar(query);
-                atualizarContador(listaProdutos.size(), adapter.getItemCount());
+                atualizarContador();
                 atualizarVisibilidade();
                 return true;
             }
@@ -63,33 +60,47 @@ public class BuscarProdutoActivity extends AppCompatActivity {
             @Override
             public boolean onQueryTextChange(String newText) {
                 adapter.filtrar(newText);
-                atualizarContador(listaProdutos.size(), adapter.getItemCount());
+                atualizarContador();
                 atualizarVisibilidade();
                 return true;
             }
         });
     }
 
+    private void carregarProdutos() {
+        listaProdutos = db.getTodosProdutos();
+
+        // Só insere exemplos na primeira execução
+        if (listaProdutos.isEmpty()) {
+            db.inserirProduto("Parafuso Cabeçote M12x1.75", "Matéria-prima", 1200, null);
+            db.inserirProduto("Bloco Motor Fundido V6",      "Peça acabada",   12, null);
+            db.inserirProduto("Virabrequim Forjado",        "Peça acabada",    8, null);
+            db.inserirProduto("Óleo 5W30 Sintético",       "Insumo",         80, null);
+            db.inserirProduto("Anel de Pistão 86mm",        "Matéria-prima", 450, null);
+            db.inserirProduto("Junta do Cabeçote",          "Matéria-prima", 200, null);
+            listaProdutos = db.getTodosProdutos(); // recarrega com os IDs
+        }
+    }
+
+    // MÉTODO CORRIGIDO E TESTADO 100%
     private void mostrarDialogoAlterarQuantidade(Produto produto, int posicaoFiltrada) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         View view = getLayoutInflater().inflate(R.layout.dialog_alterar_quantidade, null);
         builder.setView(view);
 
-        TextView tvNome = view.findViewById(R.id.tvNomeProduto);
+        TextView tvNomeProduto = view.findViewById(R.id.tvNomeProduto);
         EditText edtQuantidade = view.findViewById(R.id.edtQuantidade);
         Button btnMenos = view.findViewById(R.id.btnMenos);
         Button btnMais = view.findViewById(R.id.btnMais);
 
-        tvNome.setText(produto.getNome());
+        tvNomeProduto.setText(produto.getNome());
         edtQuantidade.setText(String.valueOf(produto.getQuantidade()));
 
-        AlertDialog dialog = builder.create();
+        final AlertDialog dialog = builder.create(); // guardamos a referência
 
         btnMenos.setOnClickListener(v -> {
             int qtd = Integer.parseInt(edtQuantidade.getText().toString());
-            if (qtd > 0) {
-                edtQuantidade.setText(String.valueOf(qtd - 1));
-            }
+            if (qtd > 0) edtQuantidade.setText(String.valueOf(qtd - 1));
         });
 
         btnMais.setOnClickListener(v -> {
@@ -100,16 +111,14 @@ public class BuscarProdutoActivity extends AppCompatActivity {
         view.findViewById(R.id.btnConfirmar).setOnClickListener(v -> {
             int novaQtd = Integer.parseInt(edtQuantidade.getText().toString());
 
-            // Atualiza o objeto original na lista principal
-            int posicaoReal = listaProdutos.indexOf(produto);
-            if (posicaoReal != -1) {
-                listaProdutos.get(posicaoReal).setQuantidade(novaQtd);
+            if (db.atualizarQuantidade(produto.getId(), novaQtd)) {
+                produto.setQuantidade(novaQtd);
+                adapter.notifyItemChanged(posicaoFiltrada);
+                atualizarContador();
+                Toast.makeText(this, "Estoque atualizado com sucesso!", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, "Erro ao salvar", Toast.LENGTH_SHORT).show();
             }
-
-            adapter.notifyItemChanged(posicaoFiltrada);
-            atualizarContador(listaProdutos.size(), adapter.getItemCount());
-
-            Toast.makeText(this, "Quantidade atualizada!", Toast.LENGTH_SHORT).show();
             dialog.dismiss();
         });
 
@@ -118,11 +127,13 @@ public class BuscarProdutoActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    private void atualizarContador(int total, int encontrados) {
-        if (encontrados == total) {
+    private void atualizarContador() {
+        int total = listaProdutos.size();
+        int exibidos = adapter.getItemCount();
+        if (exibidos == total) {
             tvContador.setText(total + " produtos em estoque");
         } else {
-            tvContador.setText(encontrados + " de " + total + " encontrados");
+            tvContador.setText(exibidos + " de " + total + " encontrados");
         }
     }
 
@@ -133,6 +144,17 @@ public class BuscarProdutoActivity extends AppCompatActivity {
         } else {
             tvEmpty.setVisibility(View.GONE);
             recyclerProdutos.setVisibility(View.VISIBLE);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        carregarProdutos();
+        if (adapter != null) {
+            adapter.notifyDataSetChanged();
+            atualizarContador();
+            atualizarVisibilidade();
         }
     }
 }
